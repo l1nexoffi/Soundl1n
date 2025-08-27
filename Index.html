@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoundMoan - Стоны по нажатию</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .moan-button {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            border: none;
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .moan-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .moan-button:active {
+            transform: scale(0.95);
+        }
+        
+        .moan-button.active {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 65, 108, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 20px rgba(255, 65, 108, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 65, 108, 0);
+            }
+        }
+        
+        .volume-info {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 12px 25px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+        
+        footer {
+            margin-top: 30px;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .moan-button {
+                width: 150px;
+                height: 150px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SoundMoan</h1>
+        <p>Нажмите на кнопку, чтобы воспроизвести стон</p>
+        
+        <div class="moan-button" id="moanButton">
+            <span>Включить</span>
+        </div>
+        
+        <div class="volume-info" id="volumeInfo">
+            Громкость: 100%
+        </div>
+        
+        <footer>
+            <p>Разработано для GitHub Pages | Загрузите свой звук в папку sounds</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const moanButton = document.getElementById('moanButton');
+            const volumeInfo = document.getElementById('volumeInfo');
+            
+            // Создаем аудио контекст
+            let audioContext;
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                alert('Ваш браузер не поддерживает Web Audio API. Попробуйте использовать современный браузер.');
+                console.error(e);
+            }
+            
+            // Переменная для хранения звука
+            let moanSound = null;
+            
+            // Загрузка звука
+            function loadSound() {
+                // В реальном проекте замените на путь к вашему звуковому файлу
+                const soundUrl = 'sounds/moan.mp3';
+                
+                // Для демонстрации создаем искусственный звук стона
+                // В реальном проекте закомментируйте этот блок и используйте загрузку файла
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.5);
+                
+                gainNode.gain.setValueAtTime(1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.7);
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.7);
+                
+                moanSound = oscillator;
+                
+                // В реальном проекте используйте этот код для загрузки звука из файла:
+                /*
+                fetch(soundUrl)
+                    .then(response => response.arrayBuffer())
+                    .then(data => audioContext.decodeAudioData(data))
+                    .then(buffer => {
+                        moanSound = buffer;
+                    })
+                    .catch(error => {
+                        console.error('Ошибка загрузки звука:', error);
+                    });
+                */
+            }
+            
+            // Воспроизведение звука
+            function playMoan() {
+                if (!audioContext) return;
+                
+                // Устанавливаем громкость на максимум (100%)
+                const gainNode = audioContext.createGain();
+                gainNode.gain.value = 1.0; // Максимальная громкость
+                
+                if (moanSound) {
+                    // Если используем заранее созданный звук
+                    const source = audioContext.createBufferSource();
+                    source.buffer = moanSound;
+                    source.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    source.start();
+                } else {
+                    // Создаем искусственный звук для демонстрации
+                    const oscillator = audioContext.createOscillator();
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.5);
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.7);
+                }
+                
+                // Анимация кнопки
+                moanButton.classList.add('active');
+                setTimeout(() => {
+                    moanButton.classList.remove('active');
+                }, 700);
+            }
+            
+            // Обработчик нажатия на кнопку
+            moanButton.addEventListener('click', function() {
+                // Воспроизводим звук
+                playMoan();
+            });
+            
+            // Инициализация
+            loadSound();
+        });
+    </script>
+</body>
+</html>
